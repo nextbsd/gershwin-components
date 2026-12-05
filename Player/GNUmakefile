@@ -71,7 +71,15 @@ ADDITIONAL_INCLUDE_DIRS += -I$(ITEMFLOW_SRC)
 ADDITIONAL_LDFLAGS += -L$(ITEMFLOW_LIB)
 ADDITIONAL_GUI_LIBS += -lItemFlow -lGL -lGLU
 # ItemFlow uses libdispatch internally; on FreeBSD the strict linker needs it explicitly.
-ADDITIONAL_GUI_LIBS += -ldispatch
+# NextBSD ships libdispatch as /usr/lib/system/libsystem_dispatch
+# (nextbsd/nextbsd#817); other systems keep -ldispatch.
+ifeq ($(shell uname -s),NextBSD)
+DISPATCH_LIBS = -L/usr/lib/system -lsystem_dispatch
+else
+DISPATCH_LIBS = -ldispatch
+endif
+
+ADDITIONAL_GUI_LIBS += $(DISPATCH_LIBS)
 
 #
 # FFmpeg and libao for internet radio streaming (StreamPlayer)

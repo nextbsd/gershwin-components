@@ -28,7 +28,15 @@ Processes_MAIN_MODEL_FILE =
 Processes_APPLICATION_ICON = Processes.png
 
 Processes_OBJCFLAGS = -Wall -O2
-Processes_LDFLAGS = -lgnustep-base -lgnustep-gui -ldispatch -Wl,-rpath,/System/Library/Libraries
+# NextBSD ships libdispatch as /usr/lib/system/libsystem_dispatch
+# (nextbsd/nextbsd#817); other systems keep -ldispatch.
+ifeq ($(shell uname -s),NextBSD)
+DISPATCH_LIBS = -L/usr/lib/system -lsystem_dispatch
+else
+DISPATCH_LIBS = -ldispatch
+endif
+
+Processes_LDFLAGS = -lgnustep-base -lgnustep-gui $(DISPATCH_LIBS) -Wl,-rpath,/System/Library/Libraries
 
 # Enable ARC for implementation files in this target
 ProcessInfo.m_FILE_FLAGS += -DGS_WITH_ARC=1 -fobjc-arc -fobjc-arc-exceptions
