@@ -38,7 +38,11 @@
         textView = [[NSTextView alloc] initWithFrame:NSMakeRect(0, 0,
                                                scrollRect.size.width,
                                                scrollRect.size.height)];
-        [textView setDrawsBackground:NO];
+        // The text view paints the note's colour itself, so the GUI library
+        // knows what the text is drawn on, and the theme can keep the text
+        // readable on it (a dark appearance's light text on a pale note).
+        [textView setDrawsBackground:YES];
+        [textView setBackgroundColor:backgroundColor];
         [textView setRichText:YES];
         [textView setUsesFontPanel:YES];
         [textView setUsesFindPanel:YES];
@@ -199,6 +203,7 @@
     [color retain];
     [backgroundColor release];
     backgroundColor = color;
+    [textView setBackgroundColor:color];
     [self setNeedsDisplay:YES];
 }
 
