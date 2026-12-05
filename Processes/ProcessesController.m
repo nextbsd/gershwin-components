@@ -57,7 +57,8 @@
 #endif
 #endif
 
-// NSTableView subclass that draws full-row alternating backgrounds (no per-cell gaps)
+// NSTableView subclass that draws full-row alternating backgrounds (no per-cell gaps),
+// in the theme's row colours, so the rows match the theme's text in a dark appearance too
 @interface ProcessTableView : NSTableView
 @end
 
@@ -69,10 +70,14 @@
 
     if ([self isRowSelected:row]) {
         [[NSColor selectedControlColor] setFill];
-    } else if (row % 2 == 0) {
-        [[NSColor controlBackgroundColor] setFill];
     } else {
-        [[NSColor colorWithCalibratedWhite:0.93 alpha:1.0] setFill];
+        NSArray *rowColors = [NSColor controlAlternatingRowBackgroundColors];
+
+        if ([rowColors count] > 0) {
+            [[rowColors objectAtIndex:row % [rowColors count]] setFill];
+        } else {
+            [[NSColor controlBackgroundColor] setFill];
+        }
     }
     NSRectFill(rowRect);
 
